@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explorador Rick and Morty</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="container-principal">
+    <header class="topo">
+      <h1>Rick and Morty</h1>
+      <p class="subtitulo">Explore os personagens da série utilizando a API pública.</p>
+      <button id="btnBuscar" class="botao">Buscar Personagens</button>
+    </header>
+
+    <div id="statusMensagem" class="mensagem-status"></div>
+    <div id="containerPersonagens" class="grid-personagens"></div>
+  </main>
+
+  <script>
+    const btnBuscar = document.getElementById('btnBuscar');
+    const container = document.getElementById('containerPersonagens');
+    const statusMsg = document.getElementById('statusMensagem');
+
+    btnBuscar.addEventListener('click', buscarPersonagens);
+
+    async function buscarPersonagens() {
+      const url = 'https://rickandmortyapi.com/api/character';
+      
+      statusMsg.textContent = "Carregando...";
+      statusMsg.style.display = "block";
+      container.innerHTML = ""; 
+
+      try {
+        const resposta = await fetch(url);
+        
+        if (!resposta.ok) {
+          throw new Error('Erro ao obter dados da API');
+        }
+
+        const dados = await resposta.json();
+        const listaPersonagens = dados.results;
+        
+        const dezPrimeiros = listaPersonagens.slice(0, 10);
+
+        statusMsg.style.display = "none";
+
+        renderizarNaTela(dezPrimeiros);
+      } catch (erro) {
+        console.error("Houve um problem com a requisição:", erro);
+        statusMsg.textContent = "Não foi possível carregar os personagens. Tente novamente!";
+        statusMsg.className = "mensagem-status erro";
+      }
+    }
+
+    function renderizarNaTela(personagens) {
+      container.innerHTML = "";
+
+      personagens.forEach(personagem => {
+        let classeStatus = 'desconhecido';
+        if (personagem.status === 'Alive') classeStatus = 'vivo';
+        if (personagem.status === 'Dead') classeStatus = 'morto';
+
+        const cardHTML = `
+          <div class="card-personagem">
+            <img src="${personagem.image}" alt="${personagem.name}" class="foto-personagem">
+            <div class="info-personagem">
+              <h3>${personagem.name}</h3>
+              <p class="status-badge ${classeStatus}">
+                <span class="ponto-status"></span>
+                ${personagem.status}
+              </p>
+            </div>
+          </div>
+        `;
+
+        container.innerHTML += cardHTML;
+      });
+    }
+  </script>
+</body>
+</html>
